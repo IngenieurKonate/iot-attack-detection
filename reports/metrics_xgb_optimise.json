@@ -1,0 +1,29 @@
+{
+  "meilleurs_parametres": {
+    "colsample_bytree": 0.9085,
+    "gamma": 0.3702,
+    "learning_rate": 0.0338,
+    "max_depth": 12,
+    "min_child_weight": 7,
+    "n_estimators": 300,
+    "subsample": 0.8493
+  },
+  "f1_validation_croisee": 0.8882912835291794,
+  "n_iter": 30,
+  "cv": 3,
+  "duree_min": 8.917984342575073,
+  "test_balanced": {
+    "accuracy": 0.8942571428571429,
+    "precision": 0.9253961403292434,
+    "recall": 0.8576571428571429,
+    "f1": 0.8902399240784128,
+    "roc_auc": 0.9606098726530612
+  },
+  "reference_test_balanced": {
+    "accuracy": 0.8940857142857143,
+    "precision": 0.9222433110879814,
+    "recall": 0.8607428571428571,
+    "f1": 0.8904324180533798,
+    "roc_auc": 0.9607733240816326
+  }
+}

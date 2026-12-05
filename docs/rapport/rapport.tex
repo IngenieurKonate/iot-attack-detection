@@ -1,0 +1,596 @@
+\documentclass[12pt,a4paper]{report}
+
+% ---------------------------------------------------------------
+% Paquets
+% ---------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\emergencystretch}{3em}
+\captionsetup{font=small, labelfont=bf}
+
+% ---------------------------------------------------------------
+% Document
+% ---------------------------------------------------------------
+\begin{document}
+
+% ---------------- Page de garde ----------------
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.6\textwidth]{image/logo_ensa_recadre.png}\par
+    \vspace{0.8cm}
+    {\large Université Abdelmalek Essaâdi\par}
+    {\large École Nationale des Sciences Appliquées de Tétouan\par}
+    \vspace{0.5cm}
+    {\normalsize Filière Big Data et Intelligence Artificielle (S5)\par}
+    {\normalsize Module : Réseaux et protocoles de communication\par}
+
+    \vspace{3cm}
+    \rule{\linewidth}{0.5pt}\par
+    \vspace{0.4cm}
+    {\LARGE\bfseries Réseau d'une ville intelligente\par}
+    \vspace{0.3cm}
+    {\Large Conception réseau et détection des attaques ciblant les équipements IoT\par}
+    \vspace{0.4cm}
+    \rule{\linewidth}{0.5pt}\par
+
+    \vspace{3cm}
+    \begin{minipage}[t]{0.45\textwidth}
+        \raggedright
+        \textbf{Réalisé par :}\\
+        KONATE BACHIROU\\
+        SYLLA KARAMO
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.45\textwidth}
+        \raggedleft
+        \textbf{Encadré par :}\\
+        Prof. IKHLASS BOUKROUH
+    \end{minipage}
+
+    \vfill
+    {\large Année universitaire 2026-2027\par}
+\end{titlepage}
+
+% ---------------- Résumé ----------------
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+Ce projet porte sur le réseau d'une ville intelligente. Il comporte deux parties indépendantes. La première conçoit et simule, sous Cisco Packet Tracer, l'infrastructure qui relie les services urbains. La seconde développe une solution d'intelligence artificielle qui détecte les attaques visant les équipements IoT, à partir du dataset CICIoT2023.
+
+Pour la partie IA, nous avons construit un échantillon équilibré de 175\,000 lignes à partir des 63 fichiers du dataset (environ 45 millions de lignes). Deux modèles de détection binaire ont été comparés : XGBoost obtient un F1 de 0,890 et une ROC AUC de 0,961, légèrement devant Random Forest. Une optimisation de ses hyperparamètres par recherche aléatoire et validation croisée confirme que ce score correspond au plateau de performance atteignable. Un second modèle XGBoost identifie ensuite la catégorie de l'attaque avec une accuracy de 0,810. L'analyse des erreurs montre que les confusions restantes viennent surtout des limites des variables du dataset, et non des modèles.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ---------------- Introduction générale ----------------
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+Une collectivité territoriale souhaite connecter ses services urbains : gestion de la circulation, éclairage public, surveillance environnementale et services administratifs. Ces services reposent sur des équipements connectés qui échangent des informations avec des centres de gestion et de supervision. Le réseau doit donc assurer la disponibilité des communications et répondre aux besoins croissants d'une ville connectée.
+
+Les équipements IoT sont nombreux, souvent peu protégés et rarement mis à jour. Ils sont donc une cible privilégiée pour les attaques réseau : déni de service, botnets comme Mirai, reconnaissance, usurpation d'identité ou attaques web. Une attaque réussie peut couper un service urbain entier.
+
+Le projet est organisé en deux parties :
+\begin{itemize}
+    \item \textbf{Partie 1 :} conception et simulation de l'infrastructure réseau de la ville avec Cisco Packet Tracer ;
+    \item \textbf{Partie 2 :} développement d'une solution d'IA qui détecte les attaques ciblant les équipements IoT, à partir du dataset CICIoT2023.
+\end{itemize}
+
+% =================================================================
+% PARTIE 1
+% =================================================================
+\chapter{Partie 1 : Conception et simulation réseau}
+
+% Partie à compléter par le membre chargé de la conception réseau.
+
+\section{Analyse des besoins}
+\textit{À compléter.}
+
+\section{Conception de l'architecture}
+\textit{À compléter.}
+
+\section{Adressage et interconnexion}
+\textit{À compléter.}
+
+\section{Protocoles et services}
+\textit{À compléter.}
+
+\section{Réseaux sans fil et objets connectés}
+\textit{À compléter.}
+
+\section{Sécurité réseau}
+\textit{À compléter.}
+
+\section{Tests et validation}
+\textit{À compléter.}
+
+% =================================================================
+% PARTIE 2
+% =================================================================
+\chapter{Partie 2 : Détection des attaques IoT par l'IA}
+
+Le code source de cette partie, les notebooks et les instructions d'exécution sont disponibles dans le dépôt GitHub du projet (voir Annexe).
+
+% ---------------------------------------------------------------
+\section{Analyse de la problématique et du dataset}
+% ---------------------------------------------------------------
+
+\subsection{Formulation du problème}
+
+L'objectif est de construire un système capable d'analyser le trafic réseau d'équipements IoT et de signaler les attaques. Nous avons formulé le problème en deux étapes :
+\begin{enumerate}
+    \item \textbf{Détection} (classification binaire) : le trafic est-il bénin ou malveillant ?
+    \item \textbf{Identification} (classification multiclasse) : si c'est une attaque, à quelle catégorie appartient-elle ?
+\end{enumerate}
+La première étape correspond au rôle d'un système de détection d'intrusion (IDS) : lever une alerte. La seconde aide l'administrateur à choisir la bonne réponse, car on ne traite pas un déni de service comme une injection SQL.
+
+\subsection{Présentation de CICIoT2023}
+
+CICIoT2023~\cite{ciciot2023} est un dataset publié par le Canadian Institute for Cybersecurity (Université du Nouveau-Brunswick). Il a été produit sur un banc de test de 105 équipements IoT réels, sur lesquels 33 attaques ont été lancées. Ces attaques sont regroupées en 7 catégories (tableau~\ref{tab:categories}).
+
+La figure~\ref{fig:topologie} présente l'infrastructure qui a servi à construire le dataset. Le réseau relie des équipements IoT variés (caméras, capteurs, prises et ampoules connectées, assistants vocaux) en Wi-Fi, Zigbee et Z-Wave. Des Raspberry Pi jouent le rôle d'attaquants et lancent les attaques à l'aide d'outils comme NMAP, Hydra, BeEF ou le code de Mirai. Le trafic qui traverse les switchs est capturé par un tap réseau Gigamon, puis enregistré avec Wireshark et Mergecap. Ces captures (fichiers PCAP) ont ensuite été découpées en fenêtres de paquets, à partir desquelles les variables du dataset ont été calculées.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{image/topology_of_dataset_infrastruction.jpg}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{image/topology_of_dataset_infrastructure_diagram.jpg}
+    \end{minipage}
+    \caption[Infrastructure de collecte de CICIoT2023]{Infrastructure de collecte de CICIoT2023 : équipements IoT (gauche) et architecture du banc de test (droite). Source : Canadian Institute for Cybersecurity~\cite{ciciot2023}}
+    \label{fig:topologie}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Catégories d'attaques de CICIoT2023}
+    \label{tab:categories}
+    \begin{tabular}{lcl}
+        \toprule
+        Catégorie & Types & Exemples \\
+        \midrule
+        DDoS        & 12 & SYN flood, UDP flood, ICMP fragmentation \\
+        DoS         & 4  & SYN flood, TCP flood, HTTP flood \\
+        Mirai       & 3  & GREETH flood, UDPPLAIN \\
+        Recon       & 5  & Port scan, OS scan, Ping sweep \\
+        Spoofing    & 2  & DNS spoofing, ARP spoofing (MITM) \\
+        Web         & 6  & SQL injection, XSS, Backdoor \\
+        BruteForce  & 1  & Dictionary brute force \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Nous avons utilisé la version \texttt{MERGED\_CSV} du dataset : 63 fichiers CSV qui totalisent \textbf{45\,019\,234 lignes}. Chaque ligne résume une fenêtre de paquets réseau à l'aide de \textbf{39 variables numériques}, plus l'étiquette \texttt{Label} (34 valeurs : 33 attaques et \texttt{BENIGN}). Les variables se répartissent en quatre groupes :
+\begin{itemize}
+    \item \textbf{En-têtes et débit :} \texttt{Header\_Length}, \texttt{Protocol Type}, \texttt{Time\_To\_Live}, \texttt{Rate} ;
+    \item \textbf{Flags TCP :} proportions et compteurs de flags FIN, SYN, RST, PSH, ACK, ECE, CWR ;
+    \item \textbf{Protocoles présents :} HTTP, HTTPS, DNS, SSH, TCP, UDP, ARP, ICMP, etc. ;
+    \item \textbf{Statistiques de taille et de temps :} \texttt{Tot sum}, \texttt{Min}, \texttt{Max}, \texttt{AVG}, \texttt{Std}, \texttt{IAT}, \texttt{Number}, \texttt{Variance}, etc.
+\end{itemize}
+Ces variables sont des statistiques calculées sur les en-têtes des paquets. Le contenu applicatif (requêtes HTTP, mots de passe, charges utiles) n'est pas disponible. Cette limite explique une partie des erreurs analysées en section~\ref{sec:erreurs}.
+
+\subsection{Un dataset très déséquilibré}
+
+La figure~\ref{fig:brut} montre la répartition des lignes dans le dataset brut. Les DDoS et DoS représentent l'immense majorité des données, alors que le trafic bénin ne pèse qu'environ 2\,\% des lignes. Certaines attaques sont très rares : BruteForce compte 12\,522 lignes et \texttt{UPLOADING\_ATTACK} seulement 1\,196, contre 6,9 millions pour \texttt{DDOS-ICMP\_FLOOD}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{image/00_distribution_brute.png}
+    \caption{Répartition des catégories dans le dataset brut (63 fichiers)}
+    \label{fig:brut}
+\end{figure}
+
+Un modèle entraîné sur ces données apprendrait surtout à reconnaître les DDoS et négligerait les attaques rares. De plus, le volume total (8,7~Go) est trop important pour être traité en mémoire. Il fallait donc construire un échantillon de travail.
+
+% ---------------------------------------------------------------
+\section{Constitution du dataset et analyse exploratoire}
+% ---------------------------------------------------------------
+
+\subsection{Stratégie d'échantillonnage}
+
+Prendre quelques fichiers au hasard aurait été simple, mais risqué : l'échantillon aurait reproduit le déséquilibre du dataset brut, et les attaques rares, réparties sur l'ensemble des fichiers, auraient été quasiment absentes. Nous avons donc parcouru les \textbf{63 fichiers} avec la méthode suivante :
+\begin{enumerate}
+    \item \textbf{Comptage} des lignes de chaque type d'attaque dans l'ensemble des fichiers.
+    \item \textbf{Fixation d'un objectif} de 12\,500 lignes par catégorie d'attaque, réparties à parts égales entre les types de la catégorie. Le trafic bénin reçoit autant de lignes que l'ensemble des attaques réunies, soit 87\,500.
+    \item \textbf{Pré-sélection :} dans chaque fichier, on garde une fraction aléatoire de chaque type, calculée pour obtenir environ trois fois le besoin final (toutes les lignes pour les types rares). On obtient 481\,589 lignes.
+    \item \textbf{Nettoyage de la pré-sélection :} suppression de 22 lignes contenant des valeurs infinies ou manquantes et de 4\,693 doublons.
+    \item \textbf{Tirage final} du nombre exact de lignes voulu pour chaque type, avec une graine aléatoire fixe (42) pour la reproductibilité.
+\end{enumerate}
+
+Le dataset obtenu compte \textbf{175\,000 lignes} : 50\,\% de trafic bénin et 50\,\% d'attaques, chaque catégorie d'attaque pesant le même poids (figure~\ref{fig:constitue}). Les attaques rares sont bien représentées : le dataset contient 12\,500 des 12\,522 lignes BruteForce disponibles.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{image/00_dataset_constitue.png}
+    \caption{Composition du dataset de travail (175\,000 lignes)}
+    \label{fig:constitue}
+\end{figure}
+
+\subsection{Analyse exploratoire}
+
+Le dataset de travail ne contient ni valeur manquante, ni valeur infinie, ni doublon, ni colonne constante. Ses lignes proviennent des 63 fichiers de façon homogène (entre 1\,693 et 2\,966 lignes par fichier).
+
+\paragraph{Comparaison Benign et Attaque.} La figure~\ref{fig:boxplots} compare la distribution de six variables entre trafic bénin et attaques. Les attaques ont un débit (\texttt{Rate}) bien plus élevé, ce qui est cohérent avec les floods. Le trafic bénin a des paquets plus variés en taille (\texttt{Tot size}, \texttt{Std}) et un \texttt{Time\_To\_Live} plus dispersé. Aucune variable ne sépare parfaitement les deux classes : la détection doit combiner plusieurs variables.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{image/01_boxplots_variables.png}
+    \caption{Distribution de six variables, trafic bénin et attaques}
+    \label{fig:boxplots}
+\end{figure}
+
+\paragraph{Corrélations.} La matrice de corrélation (figure~\ref{fig:corr}) révèle des variables redondantes : \texttt{AVG} et \texttt{Tot size} sont parfaitement corrélées, de même que \texttt{IPv} et \texttt{LLC}, et \texttt{Max} est corrélée à \texttt{Std} (0,96). Ces redondances ne gênent pas les modèles à base d'arbres choisis ici. Nous avons donc conservé toutes les variables.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{image/01_correlation.png}
+    \caption{Matrice de corrélation des 39 variables}
+    \label{fig:corr}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Prétraitement}
+% ---------------------------------------------------------------
+
+Le prétraitement est léger, car le nettoyage principal a été fait lors de la constitution du dataset :
+\begin{itemize}
+    \item \textbf{Contrôle qualité :} valeurs infinies, manquantes, doublons et colonnes constantes ont été vérifiés à nouveau. Aucune ligne n'a été retirée et les 39 variables sont conservées.
+    \item \textbf{Cible binaire :} création de \texttt{is\_attack} (0 = Benign, 1 = Attaque), et d'une colonne \texttt{Categorie} pour la classification multiclasse.
+    \item \textbf{Pas de normalisation :} XGBoost et Random Forest découpent les variables par seuils et ne sont pas sensibles à leur échelle.
+    \item \textbf{Découpage :} 80\,\% pour l'entraînement (140\,000 lignes) et 20\,\% pour le test (35\,000 lignes), stratifié sur la cible, avec une graine fixe. Le même découpage est utilisé pour tous les modèles afin de les comparer équitablement.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{Modélisation}
+% ---------------------------------------------------------------
+
+\subsection{Choix des modèles}
+
+Nos données sont tabulaires : chaque ligne est un vecteur de 39 variables numériques. Sur ce type de données, les modèles d'ensemble à base d'arbres de décision restent généralement plus performants que les réseaux de neurones, tout en étant plus rapides à entraîner~\cite{grinsztajn2022}. Nous avons donc retenu deux méthodes d'ensemble qui reposent sur des principes différents :
+\begin{itemize}
+    \item \textbf{XGBoost}~\cite{xgboost} (\emph{boosting}) : les arbres sont construits les uns après les autres, chaque nouvel arbre corrigeant les erreurs des précédents.
+    \item \textbf{Random Forest}~\cite{breiman2001,sklearn} (\emph{bagging}) : les arbres sont construits indépendamment sur des sous-échantillons aléatoires des données et des variables, puis la prédiction finale est un vote majoritaire.
+\end{itemize}
+
+\subsection{Hyperparamètres}
+
+Les hyperparamètres de XGBoost ont été optimisés par une recherche aléatoire (\texttt{RandomizedSearchCV}) :
+\begin{itemize}
+    \item \textbf{30 combinaisons} tirées dans l'espace de recherche du tableau~\ref{tab:espace} ;
+    \item \textbf{validation croisée stratifiée à 3 plis}, réalisée uniquement sur le jeu d'entraînement, soit 90 entraînements au total ;
+    \item \textbf{score optimisé : F1}, qui équilibre fausses alertes et attaques ratées.
+\end{itemize}
+Le jeu de test n'a pas été utilisé pendant la recherche. Il sert uniquement à la comparaison finale.
+
+\begin{table}[H]
+    \centering
+    \caption{Espace de recherche et meilleure configuration de XGBoost}
+    \label{tab:espace}
+    \begin{tabular}{lcc}
+        \toprule
+        Hyperparamètre & Plage explorée & Meilleure valeur \\
+        \midrule
+        Nombre d'arbres (\texttt{n\_estimators})        & 100 à 600       & 300 \\
+        Profondeur maximale (\texttt{max\_depth})       & 4 à 12          & 12 \\
+        Taux d'apprentissage (\texttt{learning\_rate})  & 0,01 à 0,3      & 0,034 \\
+        Fraction de lignes (\texttt{subsample})         & 0,6 à 1         & 0,85 \\
+        Fraction de variables (\texttt{colsample\_bytree}) & 0,6 à 1      & 0,91 \\
+        Poids minimal d'une feuille (\texttt{min\_child\_weight}) & 1 à 10 & 7 \\
+        Gain minimal de coupure (\texttt{gamma})        & 0 à 5           & 0,37 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La figure~\ref{fig:recherche} montre le F1 moyen obtenu en validation croisée par chaque combinaison. Les scores vont de 0,844 à 0,888. Les moins bonnes combinaisons associent des arbres peu profonds (profondeur 4 ou 5) à un taux d'apprentissage très faible : le modèle n'a pas assez de capacité pour apprendre. Au-delà, les scores atteignent rapidement un plateau autour de 0,883 à 0,888.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{image/06_scores_recherche.png}
+    \caption{F1 en validation croisée des 30 combinaisons testées (triées)}
+    \label{fig:recherche}
+\end{figure}
+
+Sur le jeu de test, la meilleure configuration obtient les mêmes performances que la configuration de départ (300 arbres, profondeur 8, taux d'apprentissage 0,1, \texttt{subsample} et \texttt{colsample\_bytree} à 0,8) : F1 de 0,8902 contre 0,8904, ROC AUC de 0,9606 contre 0,9608. L'optimisation confirme donc que la configuration de départ se situe déjà sur le plateau de performance. Nous l'avons conservée pour le modèle binaire et pour le modèle multiclasse, car elle offre un recall légèrement supérieur (0,861 contre 0,858), ce qui compte le plus pour un IDS.
+
+Ce plateau est aussi un résultat : modifier les hyperparamètres ne permet pas de dépasser un F1 d'environ 0,89. La limite de performance vient donc des données, ce que confirme l'analyse des erreurs (section~\ref{sec:erreurs}).
+
+Pour Random Forest, nous avons utilisé 200 arbres de profondeur illimitée, avec au moins un échantillon par feuille.
+
+\subsection{Architecture en deux étapes}
+
+Le système final enchaîne deux modèles (figure~\ref{fig:archi}) :
+\begin{enumerate}
+    \item le \textbf{modèle binaire XGBoost}, entraîné sur l'ensemble du dataset, décide si la ligne est une attaque ;
+    \item le \textbf{modèle multiclasse XGBoost}, entraîné \textbf{uniquement sur les lignes d'attaque} (70\,000 lignes, environ 10\,000 par catégorie), attribue l'une des 7 catégories aux lignes signalées comme attaques.
+\end{enumerate}
+Entraîner le second modèle sans la classe Benign lui permet de se concentrer sur la distinction entre attaques. La prédiction finale prend 8 valeurs : Benign ou l'une des 7 catégories.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.1cm and 0.1cm,
+        boite/.style={draw, rounded corners, minimum height=1cm, align=center, font=\small, inner sep=6pt},
+        modele/.style={boite, fill=blue!10, draw=blue!60!black, thick},
+        entree/.style={boite, fill=gray!10},
+        benign/.style={boite, fill=green!12, draw=green!50!black},
+        attaque/.style={boite, fill=red!10, draw=red!60!black},
+        fleche/.style={-{Stealth[length=3mm]}, thick}
+    ]
+        \node[entree] (trafic) {Trafic réseau\\(39 variables)};
+        \node[modele, below=of trafic] (etape1) {\textbf{Étape 1 : XGBoost binaire}\\Est-ce une attaque ?};
+        \node[benign, below left=of etape1] (benign) {\textbf{Benign}\\Trafic normal};
+        \node[modele, below right=of etape1] (etape2) {\textbf{Étape 2 : XGBoost multiclasse}\\Quelle catégorie ?};
+        \node[attaque, below=of etape2] (cats) {DDoS, DoS, Mirai, Recon,\\Spoofing, Web, BruteForce};
+
+        \draw[fleche] (trafic) -- (etape1);
+        \draw[fleche] (etape1) -| node[pos=0.25, above, font=\small\itshape] {non} (benign);
+        \draw[fleche] (etape1) -| node[pos=0.25, above, font=\small\itshape] {oui} (etape2);
+        \draw[fleche] (etape2) -- (cats);
+    \end{tikzpicture}
+    \caption{Architecture du système de détection en deux étapes}
+    \label{fig:archi}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Évaluation et résultats}
+% ---------------------------------------------------------------
+
+\subsection{Choix des métriques}
+
+\begin{itemize}
+    \item \textbf{Precision :} part des alertes qui sont de vraies attaques. Une precision faible noie l'administrateur sous les fausses alertes.
+    \item \textbf{Recall :} part des attaques réellement détectées. C'est la métrique la plus importante pour un IDS, car une attaque ratée coûte plus cher qu'une fausse alerte.
+    \item \textbf{F1 :} moyenne harmonique de la precision et du recall, qui résume le compromis entre les deux.
+    \item \textbf{ROC AUC :} capacité du modèle à classer les attaques au-dessus du trafic bénin, quel que soit le seuil de décision.
+    \item \textbf{F1 macro} (multiclasse) : moyenne des F1 de chaque catégorie, qui donne le même poids à toutes les catégories.
+\end{itemize}
+Le jeu de test étant équilibré (50/50), l'accuracy est aussi interprétable directement.
+
+\subsection{Détection binaire}
+
+Le tableau~\ref{tab:binaire} compare les deux modèles sur le jeu de test (35\,000 lignes).
+
+\begin{table}[H]
+    \centering
+    \caption{Détection binaire : résultats sur le jeu de test}
+    \label{tab:binaire}
+    \begin{tabular}{lccccc}
+        \toprule
+        Modèle & Accuracy & Precision & Recall & F1 & ROC AUC \\
+        \midrule
+        XGBoost       & \textbf{0,894} & \textbf{0,922} & \textbf{0,861} & \textbf{0,890} & \textbf{0,961} \\
+        Random Forest & 0,889 & 0,913 & 0,860 & 0,885 & 0,956 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+XGBoost est légèrement meilleur sur toutes les métriques et s'entraîne plus vite (16~s contre 33~s pour Random Forest). L'écart reste faible : les deux modèles atteignent le même plafond, ce qui suggère que la limite vient des données plutôt que du modèle. Sur 17\,500 lignes bénignes, XGBoost produit 1\,270 fausses alertes, contre 1\,439 pour Random Forest (figure~\ref{fig:confusion_bin}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{image/03_confusion_roc.png}
+    \caption{XGBoost : matrice de confusion et courbe ROC}
+    \label{fig:confusion_bin}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{image/04_confusion_roc.png}
+    \caption{Random Forest : matrice de confusion et courbe ROC}
+    \label{fig:confusion_rf}
+\end{figure}
+
+\paragraph{Courbe d'apprentissage.} La figure~\ref{fig:courbe} montre l'évolution de la perte (logloss) de XGBoost en fonction du nombre d'arbres. La perte de test se stabilise autour de 0,25 à partir de 150 arbres, alors que la perte d'entraînement continue de baisser. Ajouter des arbres n'améliore donc plus le modèle et commence à produire un léger surapprentissage.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{image/03_courbe_apprentissage.png}
+    \caption{XGBoost binaire : courbe d'apprentissage}
+    \label{fig:courbe}
+\end{figure}
+
+\paragraph{Importance des variables.} Les deux modèles n'exploitent pas les variables de la même façon (figure~\ref{fig:importance}). XGBoost s'appuie massivement sur \texttt{Number} (nombre de paquets de la fenêtre), puis sur \texttt{HTTPS}. Random Forest répartit l'importance sur davantage de variables : \texttt{HTTPS}, \texttt{Max}, \texttt{IAT}, \texttt{Time\_To\_Live} et \texttt{Rate}. Dans les deux cas, la présence de trafic HTTPS, typique du trafic bénin, est un indicateur fort.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.49\textwidth]{image/03_importance_variables.png}
+    \includegraphics[width=0.49\textwidth]{image/04_importance_variables.png}
+    \caption{Importance des variables : XGBoost (gauche) et Random Forest (droite)}
+    \label{fig:importance}
+\end{figure}
+
+\subsection{Classification de la catégorie d'attaque}
+
+Le modèle multiclasse, évalué sur les 17\,500 attaques du jeu de test, atteint une \textbf{accuracy de 0,810} et un \textbf{F1 macro de 0,811}. Les résultats varient fortement d'une catégorie à l'autre (tableau~\ref{tab:multi}).
+
+\begin{table}[H]
+    \centering
+    \caption{Classification multiclasse : résultats par catégorie (attaques du jeu de test)}
+    \label{tab:multi}
+    \begin{tabular}{lccc}
+        \toprule
+        Catégorie & Precision & Recall & F1 \\
+        \midrule
+        Mirai      & 1,000 & 0,994 & 0,997 \\
+        Spoofing   & 0,920 & 0,868 & 0,893 \\
+        DoS        & 0,808 & 0,927 & 0,864 \\
+        DDoS       & 0,908 & 0,777 & 0,838 \\
+        BruteForce & 0,722 & 0,727 & 0,724 \\
+        Recon      & 0,702 & 0,678 & 0,690 \\
+        Web        & 0,649 & 0,703 & 0,675 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La matrice de confusion (figure~\ref{fig:confusion_multi}) montre que les erreurs ne sont pas dispersées : elles se concentrent dans deux groupes, DDoS et DoS d'une part, Web, Recon et BruteForce d'autre part.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{image/05_confusion_multiclasse.png}
+    \caption{Matrice de confusion du modèle multiclasse (normalisée par classe réelle)}
+    \label{fig:confusion_multi}
+\end{figure}
+
+Le modèle multiclasse s'appuie surtout sur \texttt{Number}, \texttt{Protocol Type} et \texttt{SSH} (figure~\ref{fig:importance_multi}). Le type de protocole permet notamment de séparer les floods UDP, TCP et ICMP.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{image/05_importance_variables.png}
+    \caption{Importance des variables du modèle multiclasse}
+    \label{fig:importance_multi}
+\end{figure}
+
+\subsection{Système complet en deux étapes}
+
+Évalué sur l'ensemble du jeu de test (35\,000 lignes, 8 classes possibles), le système complet atteint une \textbf{accuracy de 0,831} et un \textbf{F1 macro de 0,773}. Ce score est plus faible que celui du modèle multiclasse seul, car les erreurs des deux étapes s'additionnent : une attaque Recon manquée par le modèle binaire est classée Benign, et le modèle multiclasse n'a plus l'occasion de la corriger. Le recall de Recon passe ainsi de 0,678 à 0,449, et celui de BruteForce de 0,727 à 0,580 (figure~\ref{fig:systeme}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{image/05_confusion_systeme_complet.png}
+    \caption{Matrice de confusion du système complet (normalisée par classe réelle)}
+    \label{fig:systeme}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Analyse des erreurs et discussion critique}
+\label{sec:erreurs}
+% ---------------------------------------------------------------
+
+\subsection{Quelles attaques échappent à la détection ?}
+
+La figure~\ref{fig:detection_cat} détaille le taux de détection de XGBoost par catégorie. Les attaques volumétriques sont presque toutes détectées : DDoS (99,96\,\%), DoS et Mirai (100\,\%). Les attaques discrètes le sont beaucoup moins : Spoofing (89,7\,\%), Web (75,6\,\%), BruteForce (73,8\,\%) et Recon (63,7\,\%). Random Forest donne des résultats presque identiques.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{image/03_detection_par_categorie.png}
+    \caption{XGBoost : taux de détection par catégorie d'attaque}
+    \label{fig:detection_cat}
+\end{figure}
+
+Au niveau des types (figure~\ref{fig:detection_type}), les attaques les plus souvent manquées sont \texttt{RECON-OSSCAN} (49,4\,\%), \texttt{RECON-PINGSWEEP} (56,3\,\%), \texttt{VULNERABILITYSCAN} (56,5\,\%) et \texttt{SQLINJECTION} (64,4\,\%). Ces attaques génèrent peu de paquets et ressemblent à du trafic normal : un scan de ports ou une requête web isolée ne se distingue pas d'une connexion légitime par ses seules statistiques réseau.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{image/03_detection_par_type.png}
+    \caption{XGBoost : taux de détection par type d'attaque}
+    \label{fig:detection_type}
+\end{figure}
+
+\subsection{Confusion entre DDoS et DoS}
+
+22\,\% des DDoS sont classés DoS par le modèle multiclasse. Certains types sont particulièrement touchés : \texttt{DDOS-TCP\_FLOOD} n'est bien classé que dans 20\,\% des cas, \texttt{DDOS-SYN\_FLOOD} dans 38\,\% et \texttt{DDOS-UDP\_FLOOD} dans 44\,\% (figure~\ref{fig:classif_type}).
+
+L'explication est simple : \texttt{DDOS-TCP\_FLOOD} et \texttt{DOS-TCP\_FLOOD} sont la même attaque. La seule différence est que la première provient de plusieurs machines et la seconde d'une seule. Or les 39 variables décrivent une fenêtre de paquets (tailles, flags, débit, protocoles), et aucune ne compte le nombre de machines sources. Pour le modèle, les deux attaques sont identiques.
+
+L'erreur va surtout dans un sens (DDoS vers DoS) à cause de notre échantillonnage. La catégorie DoS ne compte que 4 types, soit environ 3\,125 lignes par type, alors que DDoS en compte 12, soit environ 1\,042 lignes par type. Le modèle a donc vu trois fois plus de \og TCP flood \fg{} étiquetés DoS, et c'est la réponse qu'il choisit le plus souvent.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{image/05_classification_par_type.png}
+    \caption{Modèle multiclasse : taux de bonne classification par type d'attaque}
+    \label{fig:classif_type}
+\end{figure}
+
+\subsection{Confusion entre Web, Recon et BruteForce}
+
+Ces trois catégories s'échangent entre 10 et 16\,\% de leurs lignes. \texttt{SQLINJECTION} n'est bien classée que dans 37\,\% des cas (souvent confondue avec Recon), \texttt{RECON-PINGSWEEP} dans 61\,\% (confondue avec BruteForce) et \texttt{VULNERABILITYSCAN} dans 65\,\% (confondue avec Web).
+
+Ces familles produisent un trafic léger : quelques connexions TCP vers un service web. Ce qui les distingue se trouve dans le contenu des paquets : une requête SQL, un script XSS, un mot de passe. Le dataset ne contient que des statistiques sur les en-têtes, pas le contenu. Une injection SQL et une tentative de mot de passe ont donc presque la même signature.
+
+\subsection{Les attaques bien reconnues}
+
+À l'inverse, les attaques qui ont une signature réseau marquée sont presque parfaitement classées : Mirai entre 99 et 100\,\%, les floods ICMP, RST/FIN et les attaques par fragmentation entre 99 et 100\,\%, et le Spoofing entre 86 et 88\,\%. Le modèle atteint donc le maximum de ce que les variables permettent.
+
+\subsection{Limites}
+
+\begin{itemize}
+    \item \textbf{Variables disponibles :} sans le nombre de sources ni le contenu des paquets, certaines attaques sont indiscernables.
+    \item \textbf{Échantillonnage :} l'équilibrage par catégorie donne moins de lignes par type aux catégories riches en types (DDoS), ce qui biaise les confusions entre catégories proches.
+    \item \textbf{Évaluation sur données équilibrées :} en conditions réelles, le trafic bénin est majoritaire. Le nombre de fausses alertes serait alors proportionnellement plus élevé.
+\end{itemize}
+
+\subsection{Améliorations possibles}
+
+\begin{itemize}
+    \item \textbf{Fusionner DDoS et DoS} en une seule catégorie \og Flood \fg{}. La distinction n'est pas observable dans les données, et le modèle dépasserait probablement 90\,\% de bonne classification.
+    \item \textbf{Ajouter des variables} sur le nombre d'adresses IP sources ou le contenu applicatif des paquets. Cela demande de revenir aux fichiers PCAP d'origine.
+    \item \textbf{Expliquer les prédictions} avec SHAP, pour comprendre au niveau de chaque ligne pourquoi une attaque est manquée.
+    \item \textbf{Ajuster le seuil de décision} du modèle binaire pour augmenter le recall, au prix de plus de fausses alertes.
+\end{itemize}
+
+% ---------------- Conclusion générale ----------------
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+
+% Bilan de la partie 1 à compléter.
+
+Dans la partie IA, nous avons construit un système de détection des attaques IoT à partir du dataset CICIoT2023. Un échantillonnage sur les 63 fichiers a permis d'obtenir un dataset équilibré de 175\,000 lignes, où chaque catégorie d'attaque est représentée. XGBoost s'est montré légèrement supérieur à Random Forest pour la détection binaire (F1 de 0,890, ROC AUC de 0,961), et un second modèle XGBoost identifie la catégorie de l'attaque avec une accuracy de 0,810.
+
+Les attaques volumétriques (DDoS, DoS, Mirai) sont détectées à presque 100\,\%. Quelques erreurs subsistent pour les attaques discrètes (Recon, Web, BruteForce) et pour la distinction entre DDoS et DoS. Elles s'expliquent par les informations absentes du dataset, et non par les modèles.
+
+Les deux parties du projet se complètent : un tel modèle pourrait être déployé comme système de détection d'intrusion au cœur du réseau conçu dans la partie 1, pour surveiller le trafic des équipements IoT de la ville.
+
+% ---------------- Bibliographie ----------------
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{Références}
+
+\bibitem{ciciot2023}
+E.~C.~P. Neto, S.~Dadkhah, R.~Ferreira, A.~Zohourian, R.~Lu, A.~A. Ghorbani.
+\newblock CICIoT2023: A real-time dataset and benchmark for large-scale attacks in IoT environment.
+\newblock \emph{Sensors}, 23(13):5941, 2023.
+\newblock Dataset : \url{https://www.unb.ca/cic/datasets/iotdataset-2023.html}
+
+\bibitem{xgboost}
+T.~Chen, C.~Guestrin.
+\newblock XGBoost: A scalable tree boosting system.
+\newblock \emph{Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, 2016.
+
+\bibitem{breiman2001}
+L.~Breiman.
+\newblock Random forests.
+\newblock \emph{Machine Learning}, 45(1):5--32, 2001.
+
+\bibitem{grinsztajn2022}
+L.~Grinsztajn, E.~Oyallon, G.~Varoquaux.
+\newblock Why do tree-based models still outperform deep learning on typical tabular data?
+\newblock \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+
+\bibitem{sklearn}
+F.~Pedregosa et al.
+\newblock Scikit-learn: Machine learning in Python.
+\newblock \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+
+\end{thebibliography}
+
+% ---------------- Annexe ----------------
+\chapter*{Annexe}
+\addcontentsline{toc}{chapter}{Annexe}
+
+\begin{itemize}
+    \item \textbf{Dépôt GitHub du projet} (code source, notebooks, instructions d'installation) :\\
+    \url{https://github.com/IngenieurKonate/iot-attack-detection}
+    \item \textbf{Modèles entraînés} (Google Drive) :\\
+    \url{https://drive.google.com/drive/folders/1yZtq0dAHkht1JH4XAU65zCw4BdppBUHF?usp=sharing}
+\end{itemize}
+
+\end{document}

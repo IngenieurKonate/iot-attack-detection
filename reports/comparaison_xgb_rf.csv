@@ -1,0 +1,6 @@
+,XGBoost,Random Forest
+accuracy,0.8941,0.8888
+precision,0.9222,0.9127
+recall,0.8607,0.8598
+f1,0.8904,0.8855
+roc_auc,0.9608,0.956

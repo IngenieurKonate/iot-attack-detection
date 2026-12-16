@@ -1,5 +1,5 @@
 """Genere les notebooks du projet (00 constitution, 01 exploration, 02 pretraitement, 03-05 entrainement,
-06 optimisation des hyperparametres).
+06 optimisation des hyperparametres, 07 demonstration).
 
 Usage : .venv/Scripts/python scripts/build_notebooks.py
 Attention : ecrase les notebooks existants dans notebooks/.
@@ -778,4 +778,60 @@ nb([
            "Un gain faible confirme que la limite de performance vient surtout des variables du dataset, "
            "et non du reglage du modele."),
 ], "06_optimisation_hyperparametres.ipynb")
+# ---------------------------------------------------------------- 07
+nb([
+    ("md", "# 07. Demonstration : le systeme de detection en 2 etapes\n\n"
+           "On fait passer quelques lignes du **jeu de test** (jamais vues a l'entrainement) dans le systeme complet :\n\n"
+           "1. **Modele binaire** : est-ce une attaque ?\n"
+           "2. **Modele multi-classe** : si oui, quelle categorie ?\n\n"
+           "Aucun entrainement ici : on charge les modeles deja sauvegardes. "
+           "Avant la soutenance, executer tout le notebook une fois (`Run All`)."),
+    ("code", 'import json\n'
+             'from pathlib import Path\n'
+             'import pandas as pd\n'
+             'from sklearn.model_selection import train_test_split\n'
+             'from xgboost import XGBClassifier\n\n'
+             'PROJECT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()'),
+    ("md", "## 1. Charger les modeles et le jeu de test"),
+    ("code", 'binaire = XGBClassifier(); binaire.load_model(PROJECT / "models" / "xgb_binary.json")\n'
+             'multiclasse = XGBClassifier(); multiclasse.load_model(PROJECT / "models" / "xgb_multiclasse_categories.json")\n'
+             'infos = json.loads((PROJECT / "reports" / "metrics_xgb_multiclasse.json").read_text())\n'
+             'classes, features = infos["classes"], infos["features"]\n\n'
+             '# meme decoupage que les notebooks 03 a 06 : ces lignes n\'ont pas servi a l\'entrainement\n'
+             'data = pd.read_parquet(PROJECT / "data" / "processed" / "balanced_binary.parquet")\n'
+             '_, test = train_test_split(data, test_size=0.2, stratify=data["is_attack"], random_state=42)\n'
+             'print(f"Jeu de test : {len(test):,} lignes, {len(features)} variables")'),
+    ("md", "## 2. Le systeme complet"),
+    ("code", 'def detecter(lignes):\n'
+             '    """Fait passer des lignes de trafic dans les 2 etapes et compare a la vraie classe."""\n'
+             '    X = lignes[features]\n'
+             '    proba = binaire.predict_proba(X)[:, 1]                          # etape 1 : attaque ou non ?\n'
+             '    categorie = [classes[i] for i in multiclasse.predict(X)]        # etape 2 : quelle categorie ?\n'
+             '    res = pd.DataFrame({"Type reel": lignes["Label"], "Vraie classe": lignes["Categorie"],\n'
+             '                        "Proba attaque": proba}, index=lignes.index)\n'
+             '    # l\'etape 2 ne compte que si l\'etape 1 a detecte une attaque\n'
+             '    res["Prediction"] = [c if p >= 0.5 else "Benign" for c, p in zip(categorie, proba)]\n'
+             '    res["Correct"] = res["Prediction"] == res["Vraie classe"]\n'
+             '    return res\n\n'
+             'def afficher(res):\n'
+             '    couleur = lambda ok: "background-color: #2ca02c; color: white" if ok else "background-color: #d62728; color: white"\n'
+             '    return (res.style.format({"Proba attaque": "{:.1%}", "Correct": lambda ok: "oui" if ok else "non"})\n'
+             '            .map(couleur, subset=["Correct"]).hide(axis="index"))\n\n'
+             'resultats = detecter(test)\n'
+             'print(f"Accuracy du systeme complet : {resultats[\'Correct\'].mean():.3f}")'),
+    ("md", "## 3. Un cas reussi par categorie\n\n"
+           "Huit lignes du jeu de test : une de trafic **Benign** et une pour chacune des **7 categories d'attaque**.\n\n"
+           "Ces cas sont **choisis parmi les predictions correctes** (tirage a graine fixe), pour montrer que le systeme "
+           "sait reconnaitre chaque categorie. Ils ne mesurent pas sa performance : "
+           "la partie 4 montre des lignes tirees sans choix prealable, erreurs comprises."),
+    ("code", 'reussis = resultats[resultats["Correct"]]\n'
+             'cas = [reussis[reussis["Vraie classe"] == c].sample(1, random_state=42).index[0]\n'
+             '       for c in ["Benign"] + classes]\n'
+             'afficher(detecter(test.loc[cas]))'),
+    ("md", "Apercu de 6 variables, sur les 39 utilisees par le modele :"),
+    ("code", 'test.loc[cas].set_index("Label")[["Rate", "Number", "Tot size", "IAT", "Time_To_Live", "HTTPS"]].round(3)'),
+    ("md", "## 4. Au hasard\n\n"
+           "Dix lignes tirees **sans choix prealable**. Relancer la cellule donne un nouveau tirage."),
+    ("code", 'afficher(detecter(test.sample(10)))'),
+], "07_demonstration.ipynb")
 print("Notebooks generes dans", OUT)

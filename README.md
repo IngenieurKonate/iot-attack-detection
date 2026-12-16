@@ -24,7 +24,8 @@ iot-attack-detection/
 │   ├── 03_entrainement_xgboost.ipynb       # Détection binaire avec XGBoost
 │   ├── 04_entrainement_random_forest.ipynb # Détection binaire avec Random Forest
 │   ├── 05_classification_type_attaque.ipynb # Classification de la catégorie d'attaque
-│   └── 06_optimisation_hyperparametres.ipynb # Optimisation des hyperparamètres de XGBoost
+│   ├── 06_optimisation_hyperparametres.ipynb # Optimisation des hyperparamètres de XGBoost
+│   └── 07_demonstration.ipynb              # Démonstration du système en 2 étapes
 ├── models/          # Modèles entraînés (non versionnés)
 ├── reports/         # Figures et métriques produites par les notebooks
 ├── scripts/         # build_notebooks.py : génère les notebooks

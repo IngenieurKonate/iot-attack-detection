@@ -94,3 +94,7 @@ SHAP est une méthode qui explique pourquoi le modèle a pris une décision. Ell
 
 - Randomizedsearch de scikit-learn:  Pour optimiser XGBoost, nous avons utilisé une recherche aléatoire. Nous avons tiré 30 combinaisons de réglages au hasard. Pour noter chacune, nous avons coupé les données d'entraînement en 3 parts : on entraîne sur deux, on évalue sur la troisième, et on tourne. La note est la moyenne des trois. La meilleure combinaison atteint 0,888. Sur le test final, le F1 reste à 0,890, comme avant : nos réglages de départ étaient déjà bons. 
 **analogie**:  tu as 3 chapitres à réviser. Tu en étudies 2 et tu te testes sur le 3e, puis tu changes de chapitre. À la fin, tu fais la moyenne de tes 3 notes.
+
+## Comprehension réseau: 
+- La phrase correcte serait : « Tout réseau informatique qui utilise le protocole IP a besoin d'adresses IP. » C'est le cas d'Internet, des réseaux d'entreprise, de ta box et du réseau de Tétouan.
+
